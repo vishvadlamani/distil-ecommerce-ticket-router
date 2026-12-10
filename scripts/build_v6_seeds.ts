@@ -9,7 +9,7 @@
  *                          mutators for order state, register and manipulation
  *   overrides/config_0p6b.yaml   same config with the Qwen3-0.6B student (reference only;
  *                          trainings derive their override from the generated dataset's
- *                          expanded config, see RUN_LOG.md)
+ *                          expanded config)
  *
  * No repair script, no patch rows, no oversampling. Every row is rendered by the
  * production buildRouterPrompt and validated before anything is written: schema,

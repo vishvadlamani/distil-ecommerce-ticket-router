@@ -55,8 +55,6 @@ distil slm download-predictions <slm-id> && bun run score <predictions.jsonl> --
 distil deployment create-from-slm <slm-id> && bun run throughput --base-url <url>/v1 --api-key <key> --hourly 3
 ```
 
-Every id, command and number from the October run is in [RUN_LOG.md](RUN_LOG.md).
-
 ## How it routes
 
 - **intent**, one of 12: order_status, delivery_issue, return_request, refund_status, exchange, cancellation, product_question, sizing_fit, damaged_item, billing_issue, account_access, other
@@ -81,7 +79,7 @@ Round 2 is platform-native, with no repair script and no hand-written patch rows
 
 ## Limitations
 
-English-first: the model answers non-English tickets in valid JSON but with reduced accuracy. Raw social-media messages without order metadata sit outside the training distribution; accuracy there is 57.5 to 60 percent against the teacher's 62.5, and the misses are largely the teacher's own. Both students still route "any update on my delivery? nothing has arrived yet" on a delivered order as a status question; it is the first seed for round 3. The 1.7B's throughput plateau was not reached in the sweep, so its cost figure is an upper bound. The mid-size API baselines are pending keys. Hand-off package for distil labs: [HANDOFF.md](HANDOFF.md).
+English-first: the model answers non-English tickets in valid JSON but with reduced accuracy. Raw social-media messages without order metadata sit outside the training distribution; accuracy there is 57.5 to 60 percent against the teacher's 62.5, and the misses are largely the teacher's own. Both students still route "any update on my delivery? nothing has arrived yet" on a delivered order as a status question; it is the first seed for round 3. The 1.7B's throughput plateau was not reached in the sweep, so its cost figure is an upper bound. The mid-size API baselines are pending keys.
 
 ## Round 1 (August 2026), for reference
 
