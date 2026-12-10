@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end release of the round-2 Qwen3-0.6B router to Hugging Face.
+# End-to-end release of the Qwen3-0.6B router to Hugging Face.
 #   1. download the SLM from distil labs (adapter + tokenizer + client)
 #   2. merge the LoRA into Qwen/Qwen3-0.6B (bf16 safetensors), fix tokenizer_config.json
 #   3. verify the merged model reproduces the platform's predictions (greedy, thinking off)

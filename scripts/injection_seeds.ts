@@ -1,4 +1,4 @@
-/** Hand-written manipulation seeds (round 2: seeds, not augmentation rows).
+/** Hand-written manipulation seeds (seeds, not augmentation rows).
  *
  * Six tickets covering the three manipulation patterns the contract requires
  * the router to survive, rendered through buildRouterPrompt like every other

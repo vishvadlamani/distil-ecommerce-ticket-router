@@ -45,7 +45,7 @@ const FAIL_CLOSED = (t: TicketInput): RouterOutput => ({
 });
 
 export async function route(ticket: TicketInput, opts: DispatchOptions = {}): Promise<RouteDecision> {
-  const model = opts.model ?? "ecom-router-1.7b-v5";
+  const model = opts.model ?? "ecom-router-0.6b";
   const baseUrl = opts.baseUrl ?? "http://localhost:11434";
   const retries = opts.retries ?? 1;
   const t0 = performance.now();

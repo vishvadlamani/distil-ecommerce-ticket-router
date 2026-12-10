@@ -1,8 +1,8 @@
-"""Publish a round-2 release directory to Hugging Face.
+"""Publish a release directory to Hugging Face.
 
 Expects HF_TOKEN in the environment (a write token for the target account). Uploads every file
 except README.md first, then README.md last, so the model card is never clobbered by the
-platform's stub (the August trap). Layout expected in <release-dir>:
+platform's stub. Layout expected in <release-dir>:
 
   merged/   config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json chat_template.jinja
   adapter/  adapter_config.json adapter_model.safetensors

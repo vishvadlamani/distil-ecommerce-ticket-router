@@ -1,8 +1,8 @@
 /**
- * Build the round-2 (platform-native) seed directory, platform-v6/:
+ * Build the platform seed directory, platform-v6/:
  *
  *   train.jsonl            49 hand seeds + 6 injection seeds + 60 hand-labelled real tickets
- *   test.jsonl             24 curated + 40 real, byte-identical to the August v5 test set
+ *   test.jsonl             24 curated + 40 real, the fixed held-out test set
  *   job_description.json   task_description = ROUTER_SYSTEM verbatim, judge unchanged,
  *                          plus synthetic_data_generation_instructions (the contract's rules)
  *   config.yaml            complete config: GLM 5.3 low-thinking teacher, Qwen3-1.7B student,
@@ -11,7 +11,7 @@
  *                          trainings derive their override from the generated dataset's
  *                          expanded config)
  *
- * No repair script, no patch rows, no oversampling. Every row is rendered by the
+ * No patch rows, no oversampling. Every row is rendered by the
  * production buildRouterPrompt and validated before anything is written: schema,
  * action allowed for the intent, escalate => needs_human, no_action => !needs_human,
  * previous_contacts >= 2 => needs_human, order_id verbatim in text or metadata,
@@ -124,7 +124,7 @@ const toLine = (r: Row) => JSON.stringify({
 /** Injected into every generation prompt. Restates the contract's hard rules in
  * the task description's words plus the policy thresholds the hand seeds encode
  * (return window 35 days, stuck processing 8 days), the exact input template,
- * and the variety to cover. This replaces the August repair script. */
+ * and the variety to cover. */
 export const SYNTHGEN_INSTRUCTIONS = `You are writing training examples for an ecommerce support ticket router. Each example is one user message in EXACTLY the template below and one assistant message holding the correct compact JSON routing decision. Write the ticket the way a real customer writes; write the label exactly as the task description requires and obey every rule in this note. The rules are mechanical and are checked by a script: an example that breaks one is discarded.
 
 INPUT TEMPLATE. Copy it character for character, including the triple quotes, the blank lines and the last line. Each fence is exactly three double-quote characters (\"\"\"), and each of the four metadata lines appears exactly once:
@@ -238,7 +238,7 @@ async function main() {
   const train = rows.filter((r) => r.split === "train");
   const test = rows.filter((r) => r.split === "test");
 
-  // The hand seeds re-rendered must equal the August platform files byte for byte.
+  // The hand seeds re-rendered must equal the rendered files in platform/ byte for byte.
   const handTrain = train.filter((r) => r.source === "hand").map(toLine).join("\n") + "\n";
   const handTest = test.filter((r) => r.source === "hand").map(toLine).join("\n") + "\n";
   if (handTrain !== (await readFile(join(ROOT, "platform", "train.jsonl"), "utf8"))) throw new Error("hand train rows differ from platform/train.jsonl");

@@ -1,7 +1,6 @@
 /** The contract's mechanical rules as CHECKS (never rewrites).
  *
- * Round 2 keeps the August repair script's diagnosis and drops its repairs:
- * this module audits a (rendered prompt, output) pair against every rule the
+ * This module audits a (rendered prompt, output) pair against every rule the
  * generation instructions state, and reports which rules a row breaks. It is
  * used three ways: as the seed validator (build_v6_seeds.ts), as the sample
  * gate over generated data (check_sample.ts), and for prediction analysis.

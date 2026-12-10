@@ -1,4 +1,4 @@
-/** Build the round-2 results table from prediction files, correct-of-n with 95%
+/** Build the results table from prediction files, correct-of-n with 95%
  * Wilson intervals on curated 24 / real 40 / blended 64, plus JSON validity,
  * latency and cost per 1,000 tickets.
  *

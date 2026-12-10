@@ -17,7 +17,7 @@ tags:
 
 A Qwen3-0.6B fine-tuned on the [Distil Labs](https://www.distillabs.ai) platform to route ecommerce support tickets. It reads raw ticket text plus light order metadata and emits one JSON object a helpdesk can act on directly. On the 64-row held-out test it matches its teacher, `zai.glm-5.3-low-thinking` (47/64 each), returns schema-valid JSON on every row, and serves at a measured $0.0047 per 1,000 tickets on the platform's $1/hour GPU.
 
-This is round 2 of the router. Round 1 (August 2026, a Qwen3-1.7B with a label-repair script) is at [vishinvents/distil-qwen3-1.7b-ecom-ticket-router](https://huggingface.co/vishinvents/distil-qwen3-1.7b-ecom-ticket-router). Round 2 trains on the platform's generated data as generated: the contract's rules went into the generation instructions, and 10,042 generated tickets broke a rule 4 times.
+It trains on the platform's generated data as generated: the contract's rules went into the generation instructions, and 10,042 generated tickets broke a rule 4 times.
 
 Reference implementation, seeds, scripts, every prediction file and the run log: [github.com/vishvadlamani/distil-ecommerce-ticket-router](https://github.com/vishvadlamani/distil-ecommerce-ticket-router).
 

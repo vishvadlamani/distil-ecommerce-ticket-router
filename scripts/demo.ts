@@ -1,7 +1,7 @@
 /** Demo: route six tickets through the local model and print the decisions.
  * Includes a metadata-flip pair and a prompt-injection attempt so the
  * interesting behavior is visible, not just claimed.
- * Usage: bun run demo   (needs `ollama` running with ecom-router-1.7b-v5)
+ * Usage: bun run demo   (needs `ollama` with ecom-router-0.6b created from the release Modelfile)
  */
 import { route } from "../src/dispatch.ts";
 import type { TicketInput } from "../src/types.ts";

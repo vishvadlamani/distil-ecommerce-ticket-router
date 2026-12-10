@@ -1,4 +1,4 @@
-/** Sample gate / dataset audit for generated data (round 2: audit only, never rewrite).
+/** Sample gate / dataset audit for generated data (audit only, never rewrite).
  *
  * Input: a JSONL file of {messages:[user, assistant]} rows (a `distil dataset
  * download` train.jsonl) or the pretty-printed objects an older CLI printed.

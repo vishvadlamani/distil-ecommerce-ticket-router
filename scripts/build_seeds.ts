@@ -7,8 +7,6 @@
  *                                        content rendered by the SAME
  *                                        buildRouterPrompt production uses
  *   platform/job_description.json        task_description = ROUTER_SYSTEM verbatim
- *   platform/config.yaml                 Qwen3-0.6B student
- *   platform/config_1p7b.yaml            --config override for the 1.7B run
  *
  * Every row is validated before anything is written: output schema, action
  * allowed for the intent, escalate=>needs_human, no_action=>!needs_human,
@@ -449,16 +447,6 @@ const JUDGE_INSTRUCTIONS = `You are grading an ecommerce ticket-routing model ag
 6. suggested_action equals the reference suggested_action, or is another action allowed for the reference intent in this table and justified by the ticket: order_status: send_tracking_link, escalate_to_agent; delivery_issue: open_carrier_investigation, escalate_to_agent; return_request: send_return_label, escalate_to_agent; refund_status: send_refund_timeline, escalate_to_billing, escalate_to_agent; exchange: process_exchange, escalate_to_agent; cancellation: cancel_order, escalate_to_agent; product_question: answer_from_faq, escalate_to_agent; sizing_fit: send_sizing_guide, answer_from_faq; damaged_item: send_replacement, escalate_to_agent; billing_issue: escalate_to_billing, answer_from_faq; account_access: send_password_reset, escalate_to_agent; other: escalate_to_agent, no_action.
 Sentiment is not graded beyond being one of angry, frustrated, neutral, positive.`;
 
-const CONFIG_06B = `base:
-  task: question-answering
-  student_model_name: Qwen3-0.6B
-  teacher_model_name: openai.gpt-oss-120b
-synthgen:
-  output_is_json: true
-`;
-
-const CONFIG_17B = CONFIG_06B.replace("Qwen3-0.6B", "Qwen3-1.7B");
-
 async function main() {
   validate(seeds);
 
@@ -480,8 +468,6 @@ async function main() {
     join(platformDir, "job_description.json"),
     JSON.stringify({ task_description: ROUTER_SYSTEM, llm_as_a_judge_instructions: JUDGE_INSTRUCTIONS }, null, 2) + "\n",
   );
-  await writeFile(join(platformDir, "config.yaml"), CONFIG_06B);
-  await writeFile(join(platformDir, "config_1p7b.yaml"), CONFIG_17B);
 
   const counts = INTENTS.map((i) => `${i}: ${train.filter((r) => r.out.intent === i).length}/${test.filter((r) => r.out.intent === i).length}`).join(", ");
   console.log(`OK: ${train.length} train / ${test.length} test rows written.`);

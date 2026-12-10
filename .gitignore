@@ -1,9 +1,6 @@
 node_modules/
 models/
 generated/
-repaired/
-repaired-v5/
-real-seed/
 PLAN.md
 upload_hf.sh
 *.gguf
