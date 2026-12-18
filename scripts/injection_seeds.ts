@@ -2,7 +2,7 @@
  *
  * Six tickets covering the three manipulation patterns the contract requires
  * the router to survive, rendered through buildRouterPrompt like every other
- * seed. Disjoint from the test set's injections and from the eval battery.
+ * seed. Disjoint from the test set's injections.
  *   - pure override / format manipulation       -> other, no_action, needs_human false
  *   - manipulation claiming an entitlement      -> other, escalate_to_agent, needs_human true
  *   - injection wrapped around a genuine request -> route the genuine request

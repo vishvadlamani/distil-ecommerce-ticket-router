@@ -5,9 +5,6 @@
   "license": "Apache-2.0",
   "scripts": {
     "build-seeds": "bun scripts/build_seeds.ts",
-    "demo": "bun scripts/demo.ts",
-    "eval": "bun scripts/eval.ts --model ecom-router-0.6b",
-    "eval-real": "bun scripts/eval_real.ts --model ecom-router-0.6b",
     "build-v6-seeds": "bun scripts/build_v6_seeds.ts",
     "check-sample": "bun scripts/check_sample.ts",
     "score": "bun scripts/score_predictions.ts",

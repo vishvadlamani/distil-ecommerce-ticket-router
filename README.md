@@ -55,8 +55,6 @@ distil slm download-predictions <slm-id> && bun run score <predictions.jsonl> --
 distil deployment create-from-slm <slm-id> && bun run throughput --base-url <url>/v1 --api-key <key> --hourly 1
 ```
 
-To run the trained model locally, build the release with [release/0.6b/release.sh](release/0.6b/release.sh) (merged weights, f16 GGUF, Modelfile), then `ollama create ecom-router-0.6b -f Modelfile` and `bun run demo`, `bun run eval` or `bun run eval-real`.
-
 ## How it routes
 
 - **intent**, one of 12: order_status, delivery_issue, return_request, refund_status, exchange, cancellation, product_question, sizing_fit, damaged_item, billing_issue, account_access, other
