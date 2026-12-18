@@ -1,6 +1,6 @@
 /** External baselines over the 64-row v6 test set: GPT-5.6 Luna (OpenAI) and
  * Gemini Flash-Lite (Google), same ROUTER_SYSTEM, same buildRouterPrompt
- * (the rendered prompts in platform-v6/test.jsonl), temperature 0, scored
+ * (the rendered prompts in data/test.jsonl), temperature 0, scored
  * with the shared scoreOne. Writes one per-row JSONL per model (prompt, ref,
  * prediction, latency_ms, usage) that scripts/score_predictions.ts reads.
  *
@@ -36,7 +36,7 @@ const PRICES: Record<string, { in: number; out: number }> = {
   "gemini-3.5-flash-lite": { in: 0.3, out: 2.5 },
 };
 
-const rows = (await readFile(join(ROOT, "platform-v6", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
+const rows = (await readFile(join(ROOT, "data", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
 const cases = rows.slice(0, LIMIT || rows.length).map((r, i) => ({ idx: i, slice: i < 24 ? "curated" : "real", prompt: r.messages[0].content as string, ref: JSON.parse(r.messages[1].content) }));
 
 interface Pred { idx: number; slice: string; prompt: string; ref: any; prediction: string; latency_ms: number; usage: any; error?: string; note?: string }

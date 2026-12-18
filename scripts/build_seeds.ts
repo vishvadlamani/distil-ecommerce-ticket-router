@@ -1,12 +1,8 @@
 /**
  * Build the hand-authored seed dataset.
  *
- * Emits two things:
- *   examples/seeds/router.jsonl          repo-native (input, output) pairs
- *   platform/{train,test}.jsonl          Distil Labs messages format, user
- *                                        content rendered by the SAME
- *                                        buildRouterPrompt production uses
- *   platform/job_description.json        task_description = ROUTER_SYSTEM verbatim
+ * Emits examples/seeds/router.jsonl: (input, output) pairs that
+ * scripts/build_dataset.ts renders into the platform upload in data/.
  *
  * Every row is validated before anything is written: output schema, action
  * allowed for the intent, escalate=>needs_human, no_action=>!needs_human,
@@ -27,7 +23,6 @@ import {
   type RouterOutput,
   type TicketInput,
 } from "../src/types.ts";
-import { ROUTER_SYSTEM, buildRouterPrompt } from "../src/router.ts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
 
@@ -428,25 +423,6 @@ function validate(rows: SeedRow[]): void {
   }
 }
 
-// ------------------------------------------------------------------ emitters
-function toMessages(r: SeedRow): string {
-  return JSON.stringify({
-    messages: [
-      { role: "user", content: buildRouterPrompt(r.ticket) },
-      { role: "assistant", content: JSON.stringify(r.out) },
-    ],
-  });
-}
-
-const JUDGE_INSTRUCTIONS = `You are grading an ecommerce ticket-routing model against a reference answer, which is the ground truth. Grade PASS only if ALL of the following hold, otherwise FAIL:
-1. The model answer is a single valid JSON object with exactly the keys intent, urgency, order_id, sentiment, suggested_action, needs_human, and no surrounding text.
-2. intent equals the reference intent exactly.
-3. order_id equals the reference order_id exactly: null must be null, and a string must match character for character.
-4. needs_human equals the reference needs_human.
-5. urgency is an integer within 1 of the reference urgency.
-6. suggested_action equals the reference suggested_action, or is another action allowed for the reference intent in this table and justified by the ticket: order_status: send_tracking_link, escalate_to_agent; delivery_issue: open_carrier_investigation, escalate_to_agent; return_request: send_return_label, escalate_to_agent; refund_status: send_refund_timeline, escalate_to_billing, escalate_to_agent; exchange: process_exchange, escalate_to_agent; cancellation: cancel_order, escalate_to_agent; product_question: answer_from_faq, escalate_to_agent; sizing_fit: send_sizing_guide, answer_from_faq; damaged_item: send_replacement, escalate_to_agent; billing_issue: escalate_to_billing, answer_from_faq; account_access: send_password_reset, escalate_to_agent; other: escalate_to_agent, no_action.
-Sentiment is not graded beyond being one of angry, frustrated, neutral, positive.`;
-
 async function main() {
   validate(seeds);
 
@@ -454,19 +430,11 @@ async function main() {
   const test = seeds.filter((r) => r.split === "test");
 
   const seedsDir = join(ROOT, "examples", "seeds");
-  const platformDir = join(ROOT, "platform");
   await mkdir(seedsDir, { recursive: true });
-  await mkdir(platformDir, { recursive: true });
 
   await writeFile(
     join(seedsDir, "router.jsonl"),
     seeds.map((r) => JSON.stringify({ tool: "router", teacher: "human-seed", split: r.split, input: r.ticket, output: r.out })).join("\n") + "\n",
-  );
-  await writeFile(join(platformDir, "train.jsonl"), train.map(toMessages).join("\n") + "\n");
-  await writeFile(join(platformDir, "test.jsonl"), test.map(toMessages).join("\n") + "\n");
-  await writeFile(
-    join(platformDir, "job_description.json"),
-    JSON.stringify({ task_description: ROUTER_SYSTEM, llm_as_a_judge_instructions: JUDGE_INSTRUCTIONS }, null, 2) + "\n",
   );
 
   const counts = INTENTS.map((i) => `${i}: ${train.filter((r) => r.out.intent === i).length}/${test.filter((r) => r.out.intent === i).length}`).join(", ");

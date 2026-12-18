@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "build-seeds": "bun scripts/build_seeds.ts",
-    "build-v6-seeds": "bun scripts/build_v6_seeds.ts",
+    "build-dataset": "bun scripts/build_dataset.ts",
     "check-sample": "bun scripts/check_sample.ts",
     "score": "bun scripts/score_predictions.ts",
     "eval-external": "bun scripts/eval_external.ts",

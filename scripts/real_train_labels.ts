@@ -4,7 +4,7 @@
  * real test set in real_tickets.json). Authored 2026-08-22 against the
  * contract before any model ran on them. Index-aligned with the JSON file.
  *
- * Used as seeds in platform-v6/train.jsonl. */
+ * Used as seeds in data/train.jsonl. */
 import type { RouterOutput } from "../src/types.ts";
 
 const L = (intent: RouterOutput["intent"], urgency: number, sentiment: RouterOutput["sentiment"], action: RouterOutput["suggested_action"], needs_human: boolean, order_id: string | null = null): RouterOutput =>

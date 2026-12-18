@@ -1,5 +1,5 @@
 /**
- * Build the platform seed directory, platform-v6/:
+ * Build the platform upload directory, data/:
  *
  *   train.jsonl            49 hand seeds + 6 injection seeds + 60 hand-labelled real tickets
  *   test.jsonl             24 curated + 40 real, the fixed held-out test set
@@ -20,6 +20,7 @@
  *
  * Run:  bun scripts/build_v6_seeds.ts
  */
+import { JUDGE_INSTRUCTIONS } from "./judge_instructions.ts";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ACTION_TABLE, INTENTS, RouterOutputSchema, type RouterOutput, type TicketInput } from "../src/types.ts";
@@ -30,7 +31,7 @@ import { REAL_LABELS } from "./real_labels.ts";
 import { auditRow, HARD_RULES } from "./contract_rules.ts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
-const OUT = join(ROOT, "platform-v6");
+const OUT = join(ROOT, "data");
 
 interface Row { id: string; split: "train" | "test"; source: string; ticket: TicketInput; out: RouterOutput }
 
@@ -168,7 +169,6 @@ LABEL RULES. These restate the task description so the label is right every time
 
 VARIETY. Across the examples cover all twelve intents, including the ones rare in the examples you were shown; both sides of every boundary in rules 4 to 7 and 10 to 12, so the same kind of message appears with metadata that flips the label; tickets whose text quotes a different id than the metadata; tickets with no order on file; the channels email, chat and contact_form; subjects present and (no subject); two requests in one message where the more urgent one wins; emoji; occasional Spanish, German or French. Keep both sides of each intent in balance: for account_access, write the working self-serve case (forgot password, locked out after too many attempts: send_password_reset, needs_human false) about as often as the broken self-serve case; for billing_issue, write checkout and promo-code failures (answer_from_faq) about as often as money disputes; for delivery_issue, write in_transit stalls as well as delivered-but-missing; for cancellation, returns and exchanges, write the automated side as often as the escalated side. Vary products (apparel, footwear, home goods, electronics, beauty, food, subscriptions), names, amounts and dates. Do not copy or lightly rephrase the example tickets; write new situations.`;
 
-const JUDGE_INSTRUCTIONS = JSON.parse(await readFile(join(ROOT, "platform", "job_description.json"), "utf8")).llm_as_a_judge_instructions as string;
 
 const MUTATORS_YAML = `  mutators:
     - name: order_state
@@ -237,13 +237,6 @@ async function main() {
 
   const train = rows.filter((r) => r.split === "train");
   const test = rows.filter((r) => r.split === "test");
-
-  // The hand seeds re-rendered must equal the rendered files in platform/ byte for byte.
-  const handTrain = train.filter((r) => r.source === "hand").map(toLine).join("\n") + "\n";
-  const handTest = test.filter((r) => r.source === "hand").map(toLine).join("\n") + "\n";
-  if (handTrain !== (await readFile(join(ROOT, "platform", "train.jsonl"), "utf8"))) throw new Error("hand train rows differ from platform/train.jsonl");
-  if (handTest !== (await readFile(join(ROOT, "platform", "test.jsonl"), "utf8"))) throw new Error("hand test rows differ from platform/test.jsonl");
-  if (JSON.parse(await readFile(join(ROOT, "platform", "job_description.json"), "utf8")).task_description !== ROUTER_SYSTEM) throw new Error("ROUTER_SYSTEM drifted from platform/job_description.json");
 
   await mkdir(join(OUT, "overrides"), { recursive: true });
   await writeFile(join(OUT, "train.jsonl"), train.map(toLine).join("\n") + "\n");

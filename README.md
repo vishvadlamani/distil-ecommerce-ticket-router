@@ -15,6 +15,16 @@ Every ticket in, one object out:
 }
 ```
 
+## What's in the repo
+
+| Folder | What it is |
+|---|---|
+| `data/` | The exact upload to distil labs: 115 seed tickets, the 64-row test set, the job description with the generation instructions, and the config |
+| `examples/` | The hand-written tickets and the real customer messages the seeds are built from |
+| `scripts/` | Builds the upload, audits generated data, scores predictions and measures cost |
+| `src/` | Ticket schema, prompt builder, scorer and the guardrail wrapper |
+| `results/` | Every prediction file, score and cost sweep behind the numbers below |
+
 ## Results
 
 64-row held-out test: 24 curated tickets plus 40 real customer messages, labelled before any model ran and never trained on. A row is correct when intent, order id and the human flag are exact, urgency is within one, and the action is allowed for the intent (the platform judge's rules, scored locally by [src/scoring.ts](src/scoring.ts); the platform judge agreed on every slice). 95% Wilson intervals in parentheses. Prediction files for every row are under [results/](results/).
@@ -44,8 +54,8 @@ Needs [bun](https://bun.sh) and the [distil CLI](https://docs.distillabs.ai) (`c
 
 ```bash
 bun install
-bun run build-v6-seeds                                   # platform-v6/: 115 seeds, 64 test rows, validated
-distil dataset create --data ./platform-v6               # dataset id
+bun run build-dataset                                    # data/: 115 seeds, 64 test rows, validated
+distil dataset create --data ./data                      # dataset id
 distil dataset generate-synthetic-data-train --smoke <dataset-id>   # 128-row smoke (side branch)
 distil dataset download -d smoke <smoke-id> && bun run check-sample smoke/train.jsonl --skip 115
 distil dataset generate-synthetic-data-train <dataset-id>           # full run on the parent
@@ -72,8 +82,8 @@ The model reasons over ticket plus metadata together. "Where is my order" with a
 
 All generated on the platform, with no hand-written patch rows:
 
-1. **115 seeds** ([scripts/build_v6_seeds.ts](scripts/build_v6_seeds.ts)): 49 hand-authored tickets ([scripts/build_seeds.ts](scripts/build_seeds.ts)), 6 manipulation tickets ([scripts/injection_seeds.ts](scripts/injection_seeds.ts)) and 60 hand-labelled real customer messages ([scripts/real_train_labels.ts](scripts/real_train_labels.ts)), all rendered by the production prompt builder and validated for schema, action coherence, every threshold rule, verbatim ids, unique bodies and split hygiene.
-2. **The contract's rules in the generation prompt**: `synthetic_data_generation_instructions` in [platform-v6/job_description.json](platform-v6/job_description.json) carries the exact input template, fourteen numbered label rules in the system prompt's words with their symmetric cases, and the variety to cover; `synthgen.mutators` in [platform-v6/config.yaml](platform-v6/config.yaml) spread the rows over order state, register and manipulation type.
+1. **115 seeds** ([scripts/build_dataset.ts](scripts/build_dataset.ts)): 49 hand-authored tickets ([scripts/build_seeds.ts](scripts/build_seeds.ts)), 6 manipulation tickets ([scripts/injection_seeds.ts](scripts/injection_seeds.ts)) and 60 hand-labelled real customer messages ([scripts/real_train_labels.ts](scripts/real_train_labels.ts)), all rendered by the production prompt builder and validated for schema, action coherence, every threshold rule, verbatim ids, unique bodies and split hygiene.
+2. **The contract's rules in the generation prompt**: `synthetic_data_generation_instructions` in [data/job_description.json](data/job_description.json) carries the exact input template, fourteen numbered label rules in the system prompt's words with their symmetric cases, and the variety to cover; `synthgen.mutators` in [data/config.yaml](data/config.yaml) spread the rows over order state, register and manipulation type.
 3. **Smoke gate before the generation credit**: [scripts/check_sample.ts](scripts/check_sample.ts) audits generated rows against every rule ([scripts/contract_rules.ts](scripts/contract_rules.ts)) without rewriting any. Smoke 1: 148 rows, 0 hard-rule violations, one coverage gap fixed with a sentence; smoke 2: 156 rows, clean.
 4. **10,042 generated tickets** from `zai.glm-5.3-low-thinking`: 4 rows (0.04%) break a hard rule, 75 (0.7%) have a template defect, every policy boundary holds across hundreds of rows ([results/full-97b42e81/](results/full-97b42e81/)). Trained on as generated.
 

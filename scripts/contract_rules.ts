@@ -2,7 +2,7 @@
  *
  * This module audits a (rendered prompt, output) pair against every rule the
  * generation instructions state, and reports which rules a row breaks. It is
- * used three ways: as the seed validator (build_v6_seeds.ts), as the sample
+ * used three ways: as the seed validator (build_dataset.ts), as the sample
  * gate over generated data (check_sample.ts), and for prediction analysis.
  * Thresholds come from the seed policy: return/exchange window 35 days, stuck
  * processing 8 days.

@@ -33,7 +33,7 @@ const OUT = opt("out", "");
 const MAX_TOKENS = Number(opt("max-tokens", "160"));
 if (!BASE) { console.error("--base-url required"); process.exit(2); }
 
-const prompts = (await readFile(join(ROOT, "platform-v6", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l).messages[0].content as string);
+const prompts = (await readFile(join(ROOT, "data", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l).messages[0].content as string);
 
 interface R { ms: number; ok: boolean; valid: boolean; outTokens: number; status: number }
 async function one(prompt: string): Promise<R> {

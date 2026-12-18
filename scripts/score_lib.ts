@@ -15,7 +15,7 @@ export const N_CURATED = 24;
 
 export interface TestRow { idx: number; slice: "curated" | "real"; prompt: string; ref: any }
 export async function loadTest(): Promise<TestRow[]> {
-  const rows = (await readFile(join(ROOT, "platform-v6", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
+  const rows = (await readFile(join(ROOT, "data", "test.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
   return rows.map((r, i) => ({ idx: i, slice: i < N_CURATED ? "curated" : "real", prompt: r.messages[0].content, ref: JSON.parse(r.messages[1].content) }));
 }
 
